@@ -17,16 +17,6 @@ int main(int argc, char** argv)
     try {
         const std::filesystem::path output = argc > 1 ? argv[1] : "docs/images";
         std::filesystem::create_directories(output);
-        save(output / "banner.svg", R"svg(<svg xmlns="http://www.w3.org/2000/svg" width="960" height="220" viewBox="0 0 960 220" role="img" aria-labelledby="title desc">
-<title id="title">ThresholdLib</title><desc id="desc">Numeric samples in. Stable ON/OFF decisions out.</desc>
-<rect width="960" height="220" rx="20" fill="#0f172a"/>
-<path d="M620 150 H660 V75 H700 V150 H740 V75 H780 V150 H820 V75 H880" fill="none" stroke="#2dd4bf" stroke-width="6"/>
-<path d="M620 105 H895" stroke="#fb923c" stroke-width="2" stroke-dasharray="7 6"/>
-<text x="44" y="78" fill="#f8fafc" font-family="sans-serif" font-size="44" font-weight="700">ThresholdLib</text>
-<text x="46" y="118" fill="#cbd5e1" font-family="sans-serif" font-size="21">Numeric samples in. Stable ON/OFF decisions out.</text>
-<text x="46" y="173" fill="#5eead4" font-family="sans-serif" font-size="16">ONE SETPOINT / HYSTERESIS / EDGE CALLBACKS</text>
-</svg>
-)svg");
         const int samples[] = {20, 30, 45, 51, 48, 53, 49, 56, 61, 58, 52, 48, 54, 46, 41, 39,
                                44, 49, 52, 47, 57, 64, 72, 81, 75, 67, 59, 51, 48, 52, 43, 38, 32, 24};
         const int count = static_cast<int>(sizeof(samples) / sizeof(samples[0]));
@@ -79,7 +69,7 @@ int main(int argc, char** argv)
         }
         svg << "</g></svg>\n";
         save(output / "hysteresis.svg", svg.str());
-        std::cout << "Generated banner.svg, hysteresis.svg, and trace.csv in " << output << '\n';
+        std::cout << "Generated hysteresis.svg and trace.csv in " << output << '\n';
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;

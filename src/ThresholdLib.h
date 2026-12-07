@@ -22,10 +22,10 @@ template <typename T>
 class Threshold
 {
 public:
-	Threshold<T>(T threshold) : Threshold<T>(threshold, threshold, false) {}
-	Threshold<T>(T threshold, bool state) : Threshold<T>(threshold, threshold, state) {}
-	Threshold<T>(T lowThreshold, T highThreshold) : Threshold<T>(lowThreshold, highThreshold, false) {}
-	Threshold<T>(T lowThreshold, T highThreshold, bool state);
+	Threshold(T threshold) : Threshold(threshold, threshold, false) {}
+	Threshold(T threshold, bool state) : Threshold(threshold, threshold, state) {}
+	Threshold(T lowThreshold, T highThreshold) : Threshold(lowThreshold, highThreshold, false) {}
+	Threshold(T lowThreshold, T highThreshold, bool state);
 
 	bool GetState() const;
 	bool AddValue(T);
@@ -41,8 +41,6 @@ private:
 	bool _state;
 };
 
-
-#endif
 
 template<typename T>
 Threshold<T>::Threshold(T threshold1, T threshold2, bool state)
@@ -70,12 +68,14 @@ inline bool Threshold<T>::AddValue(T value)
 		if (OnChange != nullptr) OnChange();
 		if (OnRising != nullptr) OnRising();
 	}
-	
+
 	if (_state == true && value < FallThreshold)
 	{
 		_state = false;
 		if (OnChange != nullptr) OnChange();
 		if (OnFalling != nullptr) OnFalling();
-	}	
+	}
 	return _state;
 }
+
+#endif // _ThresholdLib_h

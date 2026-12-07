@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="220" viewBox="0 0 960 220" role="img" aria-labelledby="title desc">
+<title id="title">ThresholdLib</title><desc id="desc">Numeric samples in. Stable ON/OFF decisions out.</desc>
+<rect width="960" height="220" rx="20" fill="#0f172a"/>
+<path d="M620 150 H660 V75 H700 V150 H740 V75 H780 V150 H820 V75 H880" fill="none" stroke="#2dd4bf" stroke-width="6"/>
+<path d="M620 105 H895" stroke="#fb923c" stroke-width="2" stroke-dasharray="7 6"/>
+<text x="44" y="78" fill="#f8fafc" font-family="sans-serif" font-size="44" font-weight="700">ThresholdLib</text>
+<text x="46" y="118" fill="#cbd5e1" font-family="sans-serif" font-size="21">Numeric samples in. Stable ON/OFF decisions out.</text>
+<text x="46" y="173" fill="#5eead4" font-family="sans-serif" font-size="16">ONE SETPOINT / HYSTERESIS / EDGE CALLBACKS</text>
+</svg>

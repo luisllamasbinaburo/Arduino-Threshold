@@ -2,7 +2,7 @@
 
 Turn numeric samples into an ON/OFF state with a single threshold or hysteresis.
 
-![Threshold — an Arduino library by Luis Llamas](docs/images/cover.svg)
+![ThresholdLib banner](docs/images/banner.svg)
 
 [![CI](https://github.com/luisllamasbinaburo/Arduino-Threshold/actions/workflows/ci.yml/badge.svg)](https://github.com/luisllamasbinaburo/Arduino-Threshold/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)

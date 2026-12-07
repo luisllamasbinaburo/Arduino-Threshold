@@ -1,8 +1,7 @@
 # Threshold diagram generator
 
 This PC program feeds deterministic samples through the real `ThresholdLib.h`.
-It writes `hysteresis.svg` and its underlying `trace.csv`. The editorial README
-cover is maintained separately as `docs/images/cover.svg`.
+It writes `hysteresis.svg`, its underlying `trace.csv`, and the README banner.
 The empty Arduino header in `extras/test` replaces the hardware include; it does
 not replace the threshold implementation. No Arduino board is needed.
 

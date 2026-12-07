@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img" aria-labelledby="title desc">
+<title id="title">One setpoint versus hysteresis</title><desc id="desc">The same samples are passed through Threshold with a setpoint of 50 and with a band from 40 to 60. The two lower traces show the actual library output.</desc>
+<rect width="960" height="560" rx="18" fill="#0f172a"/>
+<g font-family="sans-serif" fill="#e2e8f0">
+<text x="36" y="45" font-size="26" font-weight="700">One setpoint versus hysteresis</text>
+<text x="36" y="74" font-size="15" fill="#94a3b8">Same input. Actual library output. Equality keeps the previous state.</text>
+<path d="M100 320 H900" stroke="#334155"/>
+<text x="62" y="325" font-size="13">0</text>
+<path d="M100 280 H900" stroke="#334155"/>
+<text x="62" y="285" font-size="13">20</text>
+<path d="M100 240 H900" stroke="#334155"/>
+<text x="62" y="245" font-size="13">40</text>
+<path d="M100 200 H900" stroke="#334155"/>
+<text x="62" y="205" font-size="13">60</text>
+<path d="M100 160 H900" stroke="#334155"/>
+<text x="62" y="165" font-size="13">80</text>
+<path d="M100 120 H900" stroke="#334155"/>
+<text x="62" y="125" font-size="13">100</text>
+<path d="M100 200 H900 M100 240 H900" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="7 6"/>
+<path d="M100 220 H900" stroke="#fb923c" stroke-width="2" stroke-dasharray="3 5"/>
+<polyline fill="none" stroke="#c4b5fd" stroke-width="3" points="100,280 124,260 148,230 172,218 196,224 221,214 245,222 269,208 293,198 318,204 342,216 366,224 390,212 415,228 439,238 463,242 487,232 512,222 536,216 560,226 584,206 609,192 633,176 657,158 681,170 706,186 730,202 754,218 778,224 803,216 827,234 851,244 875,256 900,272 "/>
+<text x="100" y="351" font-size="14" fill="#c4b5fd">Input</text><text x="240" y="351" font-size="14" fill="#fb923c">Single: 50</text><text x="440" y="351" font-size="14" fill="#2dd4bf">Hysteresis: 40 / 60</text>
+<text x="36" y="380" font-size="15">Single setpoint</text>
+<text x="62" y="400" font-size="12">ON</text><text x="58" y="430" font-size="12">OFF</text>
+<path d="M100 425 H124 V425 H148 V425 H172 V395 H196 V425 H221 V395 H245 V425 H269 V395 H293 V395 H318 V395 H342 V395 H366 V425 H390 V395 H415 V425 H439 V425 H463 V425 H487 V425 H512 V425 H536 V395 H560 V425 H584 V395 H609 V395 H633 V395 H657 V395 H681 V395 H706 V395 H730 V395 H754 V395 H778 V425 H803 V395 H827 V425 H851 V425 H875 V425 H900 V425" fill="none" stroke="#fb923c" stroke-width="3"/>
+<text x="36" y="475" font-size="15">Hysteresis</text>
+<text x="62" y="495" font-size="12">ON</text><text x="58" y="525" font-size="12">OFF</text>
+<path d="M100 520 H124 V520 H148 V520 H172 V520 H196 V520 H221 V520 H245 V520 H269 V520 H293 V490 H318 V490 H342 V490 H366 V490 H390 V490 H415 V490 H439 V490 H463 V520 H487 V520 H512 V520 H536 V520 H560 V520 H584 V520 H609 V490 H633 V490 H657 V490 H681 V490 H706 V490 H730 V490 H754 V490 H778 V490 H803 V490 H827 V490 H851 V520 H875 V520 H900 V520" fill="none" stroke="#2dd4bf" stroke-width="3"/>
+</g></svg>

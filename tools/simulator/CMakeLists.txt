@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.16)
+project(ThresholdDiagrams LANGUAGES CXX)
+add_executable(threshold_diagrams main.cpp)
+target_include_directories(threshold_diagrams PRIVATE ../../src ../../extras/test)
+target_compile_definitions(threshold_diagrams PRIVATE ARDUINO=10819)
+set_target_properties(threshold_diagrams PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED YES)

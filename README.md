@@ -1,176 +1,191 @@
-# Librería Arduino Threshold
-La librería Threshold implementa un umbral para el control todo o nada con Arduino. Es posible emplear un umbral de consigna única o de doble consigna.
+# ThresholdLib
 
-Más información https://www.luisllamas.es/libreria-arduino-threshold/
+Turn numeric samples into an ON/OFF state with a single threshold or hysteresis.
 
-## Instrucciones de uso
-La consigna permite filtrar una señal, activando o desactivando un estado cuando el valor atraviesa las consignas. La siguiente imagen muestra el comportamiento con doble consigna.
+![ThresholdLib banner](docs/images/banner.svg)
 
-La librería resulta adecuada, por ejemplo, para activar un generador de calor en función de la temperatura registrada, un equipo de bombeo cuando la cota de un depósito supera un nivel, encender una luz o alarma cuando una variable sea superior (o inferior) a una consigna.
+[![CI](https://github.com/luisllamasbinaburo/Arduino-Threshold/actions/workflows/ci.yml/badge.svg)](https://github.com/luisllamasbinaburo/Arduino-Threshold/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-Disponer de doble consigna filtra el ruido, reduciendo el número de encendidos de un actuador. No obstante, también es posible emplear la clase Threshold para casos de umbral con consigna única. 
+A noisy signal near a setpoint can switch a state repeatedly. Two limits create a
+hysteresis band: switch ON above the upper limit, switch OFF below the lower limit,
+and keep the previous state in between. Use the resulting state in your own
+control logic, or attach callbacks for each transition.
 
-El ciclo de histéresis empleado es positivo, es decir, el estado es HIGH cuando la variable supera el RisingThreshold. Tendréis que ser consecuentes con las acciones empleadas (por ejemplo, es diferente activar un generador de calor, o un ventilador).
+- **Any numeric input:** integer and floating-point templates.
+- **No allocation:** one state, two limits, and three optional function pointers.
+- **Synchronous callbacks:** `OnChange`, `OnRising`, and `OnFalling`.
+- **No external hardware required:** all included examples use simulated samples.
 
-La clase dispone de un método AddValue, para introducir el nuevo valor de estado de entrada. De esta forma podemos usar la librería con cualquier método de entrada, incluido GPIO, interrupciones, valores calculados, o recibidos por cualquier medio de comunicación. 
+![The same noisy input with one threshold and with hysteresis](docs/images/hysteresis.svg)
 
-La librería permite añadir funciones de callback para los eventos OnRising, OnFalling y OnChanging, por lo que podemos emplear la propia clase para gestionar el flujo del programa, sin tener que realizar estas tareas desde el bucle principal.
+## Contents
 
+- [Quick start](#quick-start)
+- [Installation](#installation)
+- [How it works](#how-it-works)
+- [Examples](#examples)
+- [API reference](#api-reference)
+- [Platforms and limits](#platforms-and-limits)
+- [Tests and diagrams](#tests-and-diagrams)
+- [License](#license)
 
-### Constructor
-El filtro de Threshold se instancia a través de uno de sus constructores.
-```c++
-Threshold<T>(T threshold)
-Threshold<T>(T threshold, bool state)
-Threshold<T>(T lowThreshold, T highThreshold)
-Threshold<T>(T lowThreshold, T highThreshold, bool state);
+## Quick start
+
+Use any Arduino-compatible board and open Serial Monitor at 9600 baud. No wiring
+is needed. This complete sketch prints `OFF`, `OFF`, `ON`, `ON`, `OFF`:
+
+```cpp
+#include <ThresholdLib.h>
+
+Threshold<int> level(40, 60);
+
+void setup()
+{
+    Serial.begin(9600);
+    const int samples[] = {20, 50, 61, 50, 39};
+    for (unsigned int i = 0; i < sizeof(samples) / sizeof(samples[0]); ++i)
+        Serial.println(level.AddValue(samples[i]) ? "ON" : "OFF");
+}
+
+void loop() {}
 ```
 
-### Usar filtro
-```c++
-// Añadir un nuevo valor al filtro y devolver el estado
-bool AddValue(bool newState);
+Call `AddValue()` whenever you obtain a new measurement, whether it comes from
+`analogRead()`, a sensor library, a calculation, or a communication interface.
+The library does not sample inputs or drive outputs itself.
 
-// Obtener el último estado
-bool GetState() const;
+## Installation
 
-// Consignas
-T FallThreshold;
-T RiseThreshold;
+**Arduino Library Manager:** search for **ThresholdLib** by Luis Llamas and install
+it. The indexed version may lag behind this repository.
 
-// Funciones callback
-ThresholdAction OnChange;
-ThresholdAction OnFalling;
-ThresholdAction OnRising;
+**ZIP:** download this repository with **Code > Download ZIP**, then choose
+**Sketch > Include Library > Add .ZIP Library** in Arduino IDE.
+
+**PlatformIO:** add this to your existing environment in `platformio.ini`:
+
+```ini
+lib_deps =
+    https://github.com/luisllamasbinaburo/Arduino-Threshold.git
 ```
 
-## Ejemplos
-La librería Threshold incluye los siguientes ejemplos para ilustrar su uso.
-* SingleThreshold: Ejemplo de umbral simple
-```c++
-#include "ThresholdLib.h"
+Include `ThresholdLib.h`. There are no additional library dependencies.
 
-// Simula la captura de un sensor o la lectura de un sensor
-int values[] = { 7729, 7330, 10075, 10998, 11502, 11781, 12413, 12530, 14070, 13789, 18186, 14401, 16691, 16654, 17424, 21104, 17230, 20656, 21584, 21297, 19986, 20808, 19455, 24029, 21455, 21350, 19854, 23476, 19349, 16996, 20546, 17187, 15548, 9179, 8586, 7095, 9718, 5148, 4047, 3873, 4398, 2989, 3848, 2916, 1142, 2427, 250, 2995, 1918, 4297, 617, 2715, 1662, 1621, 960, 500, 2114, 2354, 2900, 4878, 8972, 9460, 11283, 16147, 16617, 16778, 18711, 22036, 28432, 29756, 24944, 27199, 27760, 30706, 31671, 32185, 32290, 30470, 32616, 32075, 32210, 28822, 30823, 29632, 29157, 31585, 24133, 23245, 22516, 18513, 18330, 15450, 12685, 11451, 11280, 9116, 7975, 8263, 8203, 4641, 5232, 5724, 4347, 4319, 3045, 1099, 2035, 2411, 1727, 852, 1134, 966, 2838, 6033, 2319, 3294, 3587, 9076, 5194, 6725, 6032, 6444, 10293, 9507, 10881, 11036, 12789, 12813, 14893, 16465, 16336, 16854, 19249, 23126, 21461, 18657, 20474, 24871, 20046, 22832, 21681, 21978, 23053, 20569, 24801, 19045, 20092, 19470, 18446, 18851, 18210, 15078, 16309, 15055, 14427, 15074, 10776, 14319, 14183, 7984, 8344, 7071, 9675, 5985, 3679, 2321, 6757, 3291, 5003, 1401, 1724, 1857, 2605, 803, 2742, 2971, 2306, 3722, 3332, 4427, 5762, 5383, 7692, 8436, 13660, 8018, 9303, 10626, 16171, 14163, 17161, 19214, 21171, 17274, 20616, 18281, 21171, 18220, 19315, 22558, 21393, 22431, 20186, 24619, 21997, 23938, 20029, 20694, 20648, 21173, 20377, 19147, 18578, 16839, 15735, 15907, 18059, 12111, 12178, 11201, 10577, 11160, 8485, 7065, 7852, 5865, 4856, 3955, 6803, 3444, 1616, 717, 3105, 704, 1473, 1948, 4534, 5800, 1757, 1038, 2435, 4677, 8155, 6870, 4611, 5372, 6304, 7868, 10336, 9091 };
-size_t valuesLength = sizeof(values) / sizeof(values[0]);
-int getMeasure()
-{
-	size_t static index = 0;
-	index++;
-	return values[index - 1];
-}
+## How it works
 
-Threshold<int> threshold(15000);
+For `Threshold<int> level(40, 60)`, the initial state is OFF:
 
-void setup() 
-{
-	Serial.begin(9600);
+| Current state | New sample | Next state |
+|---|---|---|
+| OFF | Greater than 60 | ON |
+| ON | Less than 40 | OFF |
+| Either | Between 40 and 60, including both boundaries | Unchanged |
 
-	for (size_t index = 0; index < valuesLength; index++)
-	{
-		// Obtener medicion simulada
-		int rawMeasure = getMeasure();
+Comparisons are **strict**. Equality never changes the state. A single setpoint,
+for example `Threshold<int> level(50)`, uses the same value for both limits and
+still retains the previous state at exactly 50.
 
-		// Calcular filtro
-		bool state = threshold.AddValue(rawMeasure);
+The constructor sorts its two numeric limits. These both create the same band:
+`Threshold<int>(40, 60)` and `Threshold<int>(60, 40)`.
 
-		// Mostrar resultados
-		// Emplear Serial Plotter para visualización gráfica
-		Serial.print(rawMeasure);
-		Serial.print(",\t");
-		Serial.print(15000);
-		Serial.print(",\t");
-		Serial.print(20000);
-		Serial.print("\t");
-		Serial.println(state * 30000);  //x30000 para representar gráficamente de forma sencilla
-	}
-}
+On a transition, the stored state changes first, then `OnChange` runs, followed by
+`OnRising` or `OnFalling`. Callbacks run inside `AddValue()` and receive no arguments.
+They must be plain functions or non-capturing lambdas. Leave a callback as
+`nullptr` to disable it. See [Events](examples/Events/Events.ino).
 
-void loop() 
-{ 
-}
+The state is HIGH when the measurement is high. For an action that should be
+active below a limit, use the inverse of the returned state in your application.
+
+## Examples
+
+| Sketch | Demonstrates | Hardware |
+|---|---|---|
+| [SingleThreshold](examples/SingleThreshold/SingleThreshold.ino) | One setpoint and equality behavior; finite Serial Plotter trace | Board + USB |
+| [DoubleThreshold](examples/DoubleThreshold/DoubleThreshold.ino) | Hysteresis with a repeating sample sequence and non-blocking timing | Board + USB |
+| [Events](examples/Events/Events.ino) | Change, rising, and falling callbacks | Board + USB |
+
+Serial output uses 9600 baud. For the first two examples, open Serial Plotter to
+compare input, limits, and the scaled state. The single-threshold example runs
+once during `setup()`; reset the board to replay it.
+
+## API reference
+
+`T` is the numeric sample type, for example `int`, `long`, or `float`.
+
+| Constructor | Meaning |
+|---|---|
+| `Threshold<T>(T threshold)` | One setpoint; initial state false |
+| `Threshold<T>(T threshold, bool state)` | One setpoint and explicit initial state |
+| `Threshold<T>(T lowThreshold, T highThreshold)` | Two limits; initial state false |
+| `Threshold<T>(T lowThreshold, T highThreshold, bool state)` | Two limits and explicit initial state |
+
+For an explicit initial state, pass `true` or `false`. A second numeric argument
+selects the two-limit overload. For floating-point samples, use matching literals,
+such as `Threshold<float> level(0.4f, 0.6f)`.
+
+| Method or public field | Purpose |
+|---|---|
+| `bool AddValue(T value)` | Process one sample, invoke transition callbacks, return the state |
+| `bool GetState() const` | Read the last state without processing a sample |
+| `T FallThreshold` | Switch OFF strictly below this limit |
+| `T RiseThreshold` | Switch ON strictly above this limit |
+| `ThresholdAction OnChange` | Called for either transition |
+| `ThresholdAction OnRising` | Called on an OFF-to-ON transition |
+| `ThresholdAction OnFalling` | Called on an ON-to-OFF transition |
+
+`ThresholdAction` is `void (*)()`. After construction, callbacks are null.
+
+## Platforms and limits
+
+| Platform | CI target |
+|---|---|
+| Arduino AVR | Uno (`arduino:avr:uno`) |
+| ESP8266 | NodeMCU 1.0 (`esp8266:esp8266:nodemcuv2`) |
+| ESP32 | Generic ESP32 (`esp32:esp32:esp32`) |
+| Other Arduino architectures | Declared compatible; not covered by this CI matrix |
+| PC | Native behavior tests and diagrams with a minimal Arduino include shim |
+
+- Each sample requires constant time and no heap allocation. Callback work adds
+  to the duration of `AddValue()`.
+- Public limits can be changed between samples. Keep `FallThreshold <= RiseThreshold`;
+  they are sorted only by the constructor. Changing a limit takes effect on the
+  next sample, without immediately changing the state.
+- Keep callbacks short. Configure limits and callbacks outside callbacks; do not
+  recursively call `AddValue()` on the same object.
+- There is no synchronization for shared use between interrupts or tasks.
+- Hysteresis reduces switching around a boundary; it does not smooth the samples
+  or provide a time-based debounce interval.
+
+## Tests and diagrams
+
+With CMake and a C++ compiler, from the repository root:
+
+```sh
+cmake -S extras/test -B build/test -DCMAKE_BUILD_TYPE=Release
+cmake --build build/test --config Release
+ctest --test-dir build/test -C Release --output-on-failure
 ```
 
-* DoubleThreshold: Ejemplo de umbral doble (histéresis)
-```c++
-#include "ThresholdLib.h"
+Tests cover strict comparisons, initial states, reversed limits, floating-point
+samples, callback ordering, mutable limits, and repeated header inclusion.
+Assertions remain active in Release builds.
 
-// Simula la captura de un sensor o la lectura de un sensor
-int values[] = { 7729, 7330, 10075, 10998, 11502, 11781, 12413, 12530, 14070, 13789, 18186, 14401, 16691, 16654, 17424, 21104, 17230, 20656, 21584, 21297, 19986, 20808, 19455, 24029, 21455, 21350, 19854, 23476, 19349, 16996, 20546, 17187, 15548, 9179, 8586, 7095, 9718, 5148, 4047, 3873, 4398, 2989, 3848, 2916, 1142, 2427, 250, 2995, 1918, 4297, 617, 2715, 1662, 1621, 960, 500, 2114, 2354, 2900, 4878, 8972, 9460, 11283, 16147, 16617, 16778, 18711, 22036, 28432, 29756, 24944, 27199, 27760, 30706, 31671, 32185, 32290, 30470, 32616, 32075, 32210, 28822, 30823, 29632, 29157, 31585, 24133, 23245, 22516, 18513, 18330, 15450, 12685, 11451, 11280, 9116, 7975, 8263, 8203, 4641, 5232, 5724, 4347, 4319, 3045, 1099, 2035, 2411, 1727, 852, 1134, 966, 2838, 6033, 2319, 3294, 3587, 9076, 5194, 6725, 6032, 6444, 10293, 9507, 10881, 11036, 12789, 12813, 14893, 16465, 16336, 16854, 19249, 23126, 21461, 18657, 20474, 24871, 20046, 22832, 21681, 21978, 23053, 20569, 24801, 19045, 20092, 19470, 18446, 18851, 18210, 15078, 16309, 15055, 14427, 15074, 10776, 14319, 14183, 7984, 8344, 7071, 9675, 5985, 3679, 2321, 6757, 3291, 5003, 1401, 1724, 1857, 2605, 803, 2742, 2971, 2306, 3722, 3332, 4427, 5762, 5383, 7692, 8436, 13660, 8018, 9303, 10626, 16171, 14163, 17161, 19214, 21171, 17274, 20616, 18281, 21171, 18220, 19315, 22558, 21393, 22431, 20186, 24619, 21997, 23938, 20029, 20694, 20648, 21173, 20377, 19147, 18578, 16839, 15735, 15907, 18059, 12111, 12178, 11201, 10577, 11160, 8485, 7065, 7852, 5865, 4856, 3955, 6803, 3444, 1616, 717, 3105, 704, 1473, 1948, 4534, 5800, 1757, 1038, 2435, 4677, 8155, 6870, 4611, 5372, 6304, 7868, 10336, 9091 };
-size_t valuesLength = sizeof(values) / sizeof(values[0]);
-int getMeasure()
-{
-	size_t static index = 0;
-	index++;
-	return values[index - 1];
-}
+The [diagram generator](tools/simulator/README.md) runs the actual library against
+the samples plotted above and exports SVGs plus [the numeric trace](docs/images/trace.csv).
+CI rebuilds the diagrams, checks that they are reproducible, and compiles every
+example for the three target boards.
 
-Threshold<int> threshold(15000, 20000);
+To compile an example locally with an installed core:
 
-void setup() 
-{
-	Serial.begin(9600);
-
-	for (size_t index = 0; index < valuesLength; index++)
-	{
-		// Obtener medicion simulada
-		int rawMeasure = getMeasure();
-
-		// Calcular filtro
-		bool state = threshold.AddValue(rawMeasure);
-
-		// Mostrar resultados
-		// Emplear Serial Plotter para visualización gráfica
-		Serial.print(rawMeasure);
-		Serial.print(",\t");
-		Serial.print(15000);
-		Serial.print(",\t");
-		Serial.print(20000);
-		Serial.print("\t");
-		Serial.println(state * 30000);  //x30000 para representar gráficamente de forma sencilla
-	}
-}
-
-void loop() 
-{ 
-}
+```sh
+arduino-cli compile --fqbn arduino:avr:uno --library . --warnings all examples/DoubleThreshold
 ```
 
-* Events: Ejemplo de funciones de callback
-```c++
-#include "ThresholdLib.h"
+See [CHANGELOG.md](CHANGELOG.md) for version history.
 
-// Simula la captura de un sensor o la lectura de un sensor
-int values[] = { 7729, 7330, 10075, 10998, 11502, 11781, 12413, 12530, 14070, 13789, 18186, 14401, 16691, 16654, 17424, 21104, 17230, 20656, 21584, 21297, 19986, 20808, 19455, 24029, 21455, 21350, 19854, 23476, 19349, 16996, 20546, 17187, 15548, 9179, 8586, 7095, 9718, 5148, 4047, 3873, 4398, 2989, 3848, 2916, 1142, 2427, 250, 2995, 1918, 4297, 617, 2715, 1662, 1621, 960, 500, 2114, 2354, 2900, 4878, 8972, 9460, 11283, 16147, 16617, 16778, 18711, 22036, 28432, 29756, 24944, 27199, 27760, 30706, 31671, 32185, 32290, 30470, 32616, 32075, 32210, 28822, 30823, 29632, 29157, 31585, 24133, 23245, 22516, 18513, 18330, 15450, 12685, 11451, 11280, 9116, 7975, 8263, 8203, 4641, 5232, 5724, 4347, 4319, 3045, 1099, 2035, 2411, 1727, 852, 1134, 966, 2838, 6033, 2319, 3294, 3587, 9076, 5194, 6725, 6032, 6444, 10293, 9507, 10881, 11036, 12789, 12813, 14893, 16465, 16336, 16854, 19249, 23126, 21461, 18657, 20474, 24871, 20046, 22832, 21681, 21978, 23053, 20569, 24801, 19045, 20092, 19470, 18446, 18851, 18210, 15078, 16309, 15055, 14427, 15074, 10776, 14319, 14183, 7984, 8344, 7071, 9675, 5985, 3679, 2321, 6757, 3291, 5003, 1401, 1724, 1857, 2605, 803, 2742, 2971, 2306, 3722, 3332, 4427, 5762, 5383, 7692, 8436, 13660, 8018, 9303, 10626, 16171, 14163, 17161, 19214, 21171, 17274, 20616, 18281, 21171, 18220, 19315, 22558, 21393, 22431, 20186, 24619, 21997, 23938, 20029, 20694, 20648, 21173, 20377, 19147, 18578, 16839, 15735, 15907, 18059, 12111, 12178, 11201, 10577, 11160, 8485, 7065, 7852, 5865, 4856, 3955, 6803, 3444, 1616, 717, 3105, 704, 1473, 1948, 4534, 5800, 1757, 1038, 2435, 4677, 8155, 6870, 4611, 5372, 6304, 7868, 10336, 9091 };
-size_t valuesLength = sizeof(values) / sizeof(values[0]);
-int getMeasure()
-{
-	size_t static index = 0;
-	index++;
-	return values[index - 1];
-}
+## License
 
-Threshold<int> threshold(15000, 20000);
+[Apache License 2.0](LICENSE). Copyright Luis Llamas.
 
-void setup() 
-{
-	Serial.begin(9600);
-
-	threshold.OnChange = []() {Serial.print("Changing - "); };
-	threshold.OnRising = []() {Serial.println("Rising"); };
-	threshold.OnFalling = []() {Serial.println("Falling"); };
-		
-	for (size_t index = 0; index < valuesLength; index++)
-	{
-		// Obtener medicion simulada
-		int rawMeasure = getMeasure();
-
-		// Calcular filtro
-		bool state = threshold.AddValue(rawMeasure);
-	}
-}
-
-void loop() 
-{ 
-}
-```
+Original article: [Arduino Threshold library](https://www.luisllamas.es/libreria-arduino-threshold/).
